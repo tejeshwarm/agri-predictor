@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgriVision TN - Smart Yield Prediction</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #2ecc71;
+        --dark: #219150;
+        --accent: #f1c40f;
+        --text-dark: #2d3436;
+        --text-light: #636e72;
+        --bg-light: #f9fbf9;
+        --white: #ffffff;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: var(--bg-light);
+        color: var(--text-dark);
+        overflow-x: hidden;
+      }
+
+      /* --- Navbar --- */
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem 5%;
+        background: var(--white);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .nav-links button {
+        background: var(--primary);
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .nav-links button:hover {
+        background: var(--dark);
+        transform: translateY(-2px);
+      }
+
+      /* --- Hero Section --- */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8rem 5% 4rem;
+        background: linear-gradient(
+          135deg,
+          #e3fdf5 0%,
+          #ffe6fa 100%
+        ); /* Soft abstract bg */
+        position: relative;
+      }
+
+      .hero-text {
+        flex: 1;
+        max-width: 600px;
+        animation: slideRight 1s ease-out;
+      }
+
+      .hero h1 {
+        font-size: 3.5rem;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+        color: #2d3436;
+      }
+
+      .hero h1 span {
+        color: var(--primary);
+      }
+
+      .hero p {
+        font-size: 1.1rem;
+        color: var(--text-light);
+        margin-bottom: 2rem;
+        line-height: 1.6;
+      }
+
+      .hero-image {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        animation: slideLeft 1s ease-out;
+      }
+
+      .hero-image img {
+        max-width: 100%;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(46, 204, 113, 0.2);
+        transform: rotate(-2deg);
+        transition: 0.5s;
+      }
+
+      .hero-image img:hover {
+        transform: rotate(0deg) scale(1.02);
+      }
+
+      /* --- Predictor Section (The App) --- */
+      .app-section {
+        padding: 5rem 5%;
+        background: var(--white);
+        display: flex;
+        justify-content: center;
+        position: relative;
+      }
+
+      .tool-container {
+        display: flex;
+        background: white;
+        border-radius: 30px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        width: 100%;
+        max-width: 1100px;
+        margin-top: -80px; /* Overlap effect */
+        z-index: 10;
+      }
+
+      .tool-image {
+        flex: 1;
+        background: url("https://images.unsplash.com/photo-1625246333195-58f21c806105?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80")
+          center/cover;
+        position: relative;
+        min-height: 500px;
+      }
+
+      .tool-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        padding: 2rem;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+        color: white;
+      }
+
+      .tool-form {
+        flex: 1;
+        padding: 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .tool-form h2 {
+        margin-bottom: 2rem;
+        color: var(--dark);
+      }
+
+      /* Form Inputs */
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+
+      .input-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.9rem;
+      }
+
+      .input-group input,
+      .input-group select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #eee;
+        border-radius: 10px;
+        font-family: inherit;
+        transition: 0.3s;
+        background: #f8f9fa;
+      }
+
+      .input-group input:focus,
+      .input-group select:focus {
+        border-color: var(--primary);
+        background: white;
+        outline: none;
+      }
+
+      .full-width {
+        grid-column: span 2;
+      }
+
+      .btn-predict {
+        background: var(--dark);
+        color: white;
+        padding: 15px;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 1rem;
+        width: 100%;
+      }
+
+      .btn-predict:hover {
+        background: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(46, 204, 113, 0.2);
+      }
+
+      /* Results Area */
+      .result-panel {
+        background: #f0fdf4;
+        margin-top: 2rem;
+        padding: 1.5rem;
+        border-radius: 15px;
+        border: 1px solid #bbf7d0;
+        display: none; /* Hidden by default */
+        animation: fadeIn 0.5s;
+      }
+
+      .result-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .big-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--dark);
+      }
+
+      .sub-text {
+        color: var(--text-light);
+        font-size: 0.9rem;
+      }
+
+      /* Loader */
+      .loader {
+        width: 100%;
+        height: 4px;
+        background: #eee;
+        margin-top: 20px;
+        overflow: hidden;
+        display: none;
+        border-radius: 2px;
+      }
+      .loader-bar {
+        height: 100%;
+        background: var(--primary);
+        width: 50%;
+        animation: loading 1s infinite ease-in-out;
+      }
+
+      /* --- Footer --- */
+      footer {
+        background: #2d3436;
+        color: white;
+        padding: 3rem 5%;
+        text-align: center;
+      }
+
+      /* Animations */
+      @keyframes slideRight {
+        from {
+          opacity: 0;
+          transform: translateX(-50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      @keyframes slideLeft {
+        from {
+          opacity: 0;
+          transform: translateX(50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      @keyframes loading {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(200%);
+        }
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Mobile Responsive */
+      @media (max-width: 768px) {
+        .hero {
+          flex-direction: column;
+          text-align: center;
+          padding-top: 6rem;
+        }
+        .hero-image {
+          display: none;
+        } /* Hide heavy image on mobile */
+        .tool-container {
+          flex-direction: column;
+          margin-top: 0;
+        }
+        .tool-image {
+          min-height: 200px;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .full-width {
+          grid-column: span 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="logo">
+        <span style="font-size: 2rem">🌾</span> AgriVision TN
+      </div>
+      <div class="nav-links">
+        <button
+          onclick="document.getElementById('tool').scrollIntoView({behavior: 'smooth'})"
+        >
+          Try Predictor
+        </button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Smarter Farming with <br /><span>Data Intelligence</span></h1>
+        <p>
+          Empowering Tamil Nadu's farmers with AI-driven yield predictions.
+          Input your land details, rainfall, and crop choice to get accurate
+          production estimates and revenue forecasts instantly.
+        </p>
+        <button
+          class="btn-predict"
+          style="width: auto; padding: 15px 40px"
+          onclick="document.getElementById('tool').scrollIntoView({behavior: 'smooth'})"
+        >
+          Start Analysis
+        </button>
+      </div>
+      <div class="hero-image">
+        <img src="image.png" alt="Green Field" />
+      </div>
+    </section>
+
+    <section class="app-section" id="tool">
+      <div class="tool-container">
+        <div class="tool-image">
+          <div class="tool-overlay">
+            <h3>AI Analysis Engine</h3>
+            <p>Powered by historical data from 78+ districts.</p>
+          </div>
+        </div>
+
+        <div class="tool-form">
+          <h2>📊 Predict Your Yield</h2>
+          <form id="predictForm">
+            <div class="form-grid">
+              <div class="input-group full-width">
+                <label>District</label>
+                <input
+                  type="text"
+                  id="district"
+                  list="districts"
+                  placeholder="Search District (e.g. Coimbatore)..."
+                  required
+                />
+                <datalist id="districts">
+                  <option value="Coimbatore"></option>
+                  <option value="Thanjavur"></option>
+                  <option value="Madurai"></option>
+                  <option value="Salem"></option>
+                  <option value="Erode"></option>
+                  <option value="Vellore"></option>
+                  <option value="Tirunelveli"></option>
+                  <option value="Kancheepuram"></option>
+                  <option value="Tiruppur"></option>
+                </datalist>
+              </div>
+
+              <div class="input-group">
+                <label>Crop Type</label>
+                <select id="crop" required>
+                  <option value="" disabled selected>Select...</option>
+                  <option value="Rice">Rice</option>
+                  <option value="Maize">Maize</option>
+                  <option value="Groundnut">Groundnut</option>
+                  <option value="Cotton(lint)">Cotton</option>
+                  <option value="Sugarcane">Sugarcane</option>
+                  <option value="Banana">Banana</option>
+                  <option value="Coconut">Coconut</option>
+                  <option value="Ragi">Ragi</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label>Season</label>
+                <select id="season">
+                  <option value="Kharif">Kharif (Monsoon)</option>
+                  <option value="Rabi">Rabi (Winter)</option>
+                  <option value="Whole Year">Whole Year</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label>Land Area (Acres)</label>
+                <input
+                  type="number"
+                  id="area"
+                  placeholder="1.0"
+                  step="0.1"
+                  required
+                />
+              </div>
+
+              <div class="input-group">
+                <label>Rainfall (mm)</label>
+                <input
+                  type="number"
+                  id="rainfall"
+                  placeholder="Avg: 600"
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-predict">Analyze Yield</button>
+
+            <div class="loader" id="loader"><div class="loader-bar"></div></div>
+          </form>
+
+          <div class="result-panel" id="result">
+            <div class="result-row">
+              <div>
+                <div class="sub-text">Total Production</div>
+                <div
+                  class="big-number"
+                  style="color: var(--primary)"
+                  id="resProduction"
+                >
+                  --
+                </div>
+              </div>
+              <div style="text-align: right">
+                <div class="sub-text">Est. Revenue</div>
+                <div
+                  class="big-number"
+                  style="color: var(--dark)"
+                  id="resRevenue"
+                >
+                  --
+                </div>
+              </div>
+            </div>
+            <hr
+              style="border: 0; border-top: 1px solid #bbf7d0; margin: 15px 0"
+            />
+            <div class="sub-text" id="resDetails" style="text-align: center">
+              Yield Efficiency:
+              <span style="font-weight: 600; color: #2d3436">-- kg/acre</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        © 2024 AgriVision Tamil Nadu. Empowering Agriculture with Technology.
+      </p>
+    </footer>
+
+    <script>
+      document
+        .getElementById("predictForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          // UI Handling
+          const btn = document.querySelector(".btn-predict");
+          const loader = document.getElementById("loader");
+          const resultDiv = document.getElementById("result");
+
+          btn.style.opacity = "0.7";
+          btn.innerText = "Analyzing...";
+          loader.style.display = "block";
+          resultDiv.style.display = "none";
+
+          // Gather Data
+          const data = {
+            district: document.getElementById("district").value,
+            crop: document.getElementById("crop").value,
+            season: document.getElementById("season").value,
+            area: document.getElementById("area").value,
+            rainfall: document.getElementById("rainfall").value,
+          };
+
+          try {
+            // Call Backend
+            // Ensure your Python Backend (app.py) is running on Port 5000
+            const response = await fetch("/predict", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+              // Update UI with Animation
+              document.getElementById("resProduction").innerText =
+                Math.round(result.production_kg).toLocaleString() + " kg";
+              document.getElementById("resRevenue").innerText =
+                "₹ " + Math.round(result.revenue_inr).toLocaleString();
+              document.querySelector("#resDetails span").innerText =
+                result.yield_per_acre + " kg/acre";
+
+              resultDiv.style.display = "block";
+            } else {
+              alert("Analysis Error: " + result.error);
+            }
+          } catch (err) {
+            alert(
+              "Connection Failed. Please ensure the local server (app.py) is running."
+            );
+          } finally {
+            loader.style.display = "none";
+            btn.style.opacity = "1";
+            btn.innerText = "Analyze Yield";
+          }
+        });
+    </script>
+  </body>
+</html>
